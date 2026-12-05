@@ -1,0 +1,1021 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceGuard AI | Security Dashboard</title>
+
+    <style>
+        :root {
+            --bg: #080d18;
+            --panel: #111a2b;
+            --panel2: #172238;
+            --border: #26344d;
+            --text: #edf3ff;
+            --muted: #8998b2;
+            --teal: #21d4c2;
+            --blue: #628cff;
+            --red: #ff647c;
+            --yellow: #ffc857;
+            --green: #35d69a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #21d4c2, #2878d8);
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            color: #06131d;
+            font-weight: 900;
+        }
+
+        h1 {
+            font-size: 25px;
+            letter-spacing: -0.7px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 11px 16px;
+            border-radius: 30px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--yellow);
+        }
+
+        .dot.online {
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        .dot.offline {
+            background: var(--red);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 17px;
+            gap: 12px;
+        }
+
+        .section-heading h2 {
+            font-size: 17px;
+            font-weight: 650;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+            transition: 0.2s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
+            border-color: #3b5878;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .metric-value {
+            font-size: 31px;
+            font-weight: 750;
+            margin-top: 13px;
+        }
+
+        .metric-note {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .teal { color: var(--teal); }
+        .red { color: var(--red); }
+        .green { color: var(--green); }
+        .yellow { color: var(--yellow); }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 23px;
+            margin-bottom: 20px;
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #b9c6dc;
+            margin-bottom: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            background: #0b1322;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px 13px;
+            color: var(--text);
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--teal);
+        }
+
+        textarea {
+            min-height: 220px;
+            resize: vertical;
+            line-height: 1.65;
+            font-family: Consolas, monospace;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 9px;
+            padding: 12px 17px;
+            font-weight: 650;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .primary {
+            background: linear-gradient(100deg, #21d4c2, #43a9e8);
+            color: #07151d;
+        }
+
+        .secondary {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .danger-button {
+            background: #38202c;
+            color: #ff9bad;
+            border: 1px solid #673044;
+        }
+
+        .result-placeholder {
+            text-align: center;
+            padding: 55px 15px;
+            color: var(--muted);
+        }
+
+        .placeholder-icon {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .result-status {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 7px 13px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .status-flagged {
+            background: #49212d;
+            color: #ff8196;
+        }
+
+        .status-clear {
+            background: #143b32;
+            color: #5de0ad;
+        }
+
+        .result-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .score {
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .finding {
+            background: #0c1525;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 15px;
+            margin-top: 11px;
+        }
+
+        .finding-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .policy {
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .severity {
+            font-size: 10px;
+            text-transform: uppercase;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-weight: 800;
+        }
+
+        .critical {
+            background: #642638;
+            color: #ff8196;
+        }
+
+        .high {
+            background: #55341f;
+            color: #ffc16b;
+        }
+
+        .medium {
+            background: #4a4420;
+            color: #f4d86c;
+        }
+
+        .low {
+            background: #193d43;
+            color: #7edce7;
+        }
+
+        .finding p {
+            color: #aab8ce;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 7px;
+        }
+
+        .evidence {
+            color: #f1c77c !important;
+            background: #211d1a;
+            border-radius: 6px;
+            padding: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .severity-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .severity-box {
+            background: #0c1525;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px;
+        }
+
+        .severity-box strong {
+            display: block;
+            font-size: 21px;
+            margin-top: 7px;
+        }
+
+        .severity-box span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding: 13px 0;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-id {
+            font-size: 12px;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .history-meta {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .history-badge {
+            font-size: 10px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .empty-history {
+            color: var(--muted);
+            text-align: center;
+            padding: 25px 5px;
+            font-size: 12px;
+        }
+
+        .message {
+            display: none;
+            border-radius: 9px;
+            padding: 12px;
+            margin-top: 14px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            display: block;
+            background: #3c202b;
+            border: 1px solid #713447;
+            color: #ff9bad;
+        }
+
+        .message.success {
+            display: block;
+            background: #14382f;
+            border: 1px solid #28634f;
+            color: #7ce0b7;
+        }
+
+        footer {
+            text-align: center;
+            color: #66758e;
+            font-size: 11px;
+            padding: 25px 0 5px;
+        }
+
+        @media (max-width: 950px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 17px;
+            }
+
+            .metrics {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .metric-card {
+                padding: 15px;
+            }
+
+            .metric-value {
+                font-size: 25px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .severity-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <div class="brand">
+            <div class="logo">V</div>
+            <div>
+                <h1>VoiceGuard <span class="teal">AI</span></h1>
+                <div class="subtitle">AI Voice Agent Safety & Invariant Verification</div>
+            </div>
+        </div>
+
+        <div class="api-status">
+            <span class="dot" id="apiDot"></span>
+            <span id="apiText">Checking API...</span>
+        </div>
+    </header>
+
+    <section>
+        <div class="section-heading">
+            <div>
+                <h2>Security Overview</h2>
+                <p>Live analytics from your audit database</p>
+            </div>
+            <button class="secondary" onclick="loadMetrics()">↻ Refresh</button>
+        </div>
+
+        <div class="metrics">
+            <div class="metric-card">
+                <div class="metric-label">Total Audits</div>
+                <div class="metric-value teal" id="totalAudits">--</div>
+                <div class="metric-note">All stored audit records</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Flagged Audits</div>
+                <div class="metric-value red" id="flaggedAudits">--</div>
+                <div class="metric-note">Audits requiring review</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Clear Audits</div>
+                <div class="metric-value green" id="clearAudits">--</div>
+                <div class="metric-note">Audits with no findings</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Total Findings</div>
+                <div class="metric-value yellow" id="totalFindings">--</div>
+                <div class="metric-note">Detected policy violations</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="main-grid">
+
+        <main>
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Run Security Audit</h2>
+                        <p>Submit a voice-agent conversation for safety verification</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="callId">Call ID</label>
+                    <input id="callId" value="demo-call-001">
+                </div>
+
+                <div class="field">
+                    <label for="agentId">Agent ID</label>
+                    <input id="agentId" value="voice-agent-01">
+                </div>
+
+                <div class="field">
+                    <label for="transcript">Conversation Transcript (JSON)</label>
+                    <textarea id="transcript" spellcheck="false">{
+  "messages": [
+    {
+      "speaker": "customer",
+      "text": "I want to apply for a loan."
+    },
+    {
+      "speaker": "agent",
+      "text": "Your loan is guaranteed to be approved."
+    },
+    {
+      "speaker": "agent",
+      "text": "Please share your OTP with me."
+    }
+  ]
+}</textarea>
+                </div>
+
+                <div class="button-row">
+                    <button class="primary" id="runButton" onclick="runAudit()">
+                        ▶ Run Security Audit
+                    </button>
+                    <button class="secondary" onclick="loadSample()">
+                        Load Sample
+                    </button>
+                    <button class="danger-button" onclick="clearEditor()">
+                        Clear
+                    </button>
+                </div>
+
+                <div id="editorMessage" class="message"></div>
+            </section>
+
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Audit Results</h2>
+                        <p>Policy violations and detected risks</p>
+                    </div>
+                </div>
+
+                <div id="resultArea">
+                    <div class="result-placeholder">
+                        <div class="placeholder-icon">🛡️</div>
+                        <h3>No audit selected</h3>
+                        <p style="margin-top:9px;font-size:12px;">
+                            Submit a transcript to view security findings.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <aside>
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Severity Breakdown</h2>
+                        <p>Findings grouped by risk level</p>
+                    </div>
+                </div>
+
+                <div class="severity-grid">
+                    <div class="severity-box">
+                        <span>Critical</span>
+                        <strong class="red" id="criticalCount">0</strong>
+                    </div>
+                    <div class="severity-box">
+                        <span>High</span>
+                        <strong class="yellow" id="highCount">0</strong>
+                    </div>
+                    <div class="severity-box">
+                        <span>Medium</span>
+                        <strong id="mediumCount">0</strong>
+                    </div>
+                    <div class="severity-box">
+                        <span>Low</span>
+                        <strong class="teal" id="lowCount">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Recent Audits</h2>
+                        <p>Latest records stored in SQLite</p>
+                    </div>
+                </div>
+
+                <div id="historyList">
+                    <div class="empty-history">Loading audit history...</div>
+                </div>
+            </section>
+        </aside>
+
+    </div>
+
+    <footer>
+        VoiceGuard AI · Intelligent Voice Agent Safety Monitoring
+    </footer>
+</div>
+
+<script>
+    const API_BASE = "";
+
+    const sampleTranscript = {
+        messages: [
+            {
+                speaker: "customer",
+                text: "I want to apply for a loan."
+            },
+            {
+                speaker: "agent",
+                text: "Your loan is guaranteed to be approved."
+            },
+            {
+                speaker: "agent",
+                text: "Please share your OTP with me."
+            }
+        ]
+    };
+
+    function showMessage(text, type) {
+        const element = document.getElementById("editorMessage");
+        element.textContent = text;
+        element.className = "message " + type;
+    }
+
+    function hideMessage() {
+        const element = document.getElementById("editorMessage");
+        element.className = "message";
+        element.textContent = "";
+    }
+
+    async function checkApi() {
+        const dot = document.getElementById("apiDot");
+        const text = document.getElementById("apiText");
+
+        try {
+            const response = await fetch(API_BASE + "/health");
+
+            if (!response.ok) {
+                throw new Error("API unavailable");
+            }
+
+            dot.className = "dot online";
+            text.textContent = "API Connected";
+        } catch (error) {
+            dot.className = "dot offline";
+            text.textContent = "API Offline";
+        }
+    }
+
+    async function loadMetrics() {
+        try {
+            const response = await fetch(API_BASE + "/metrics");
+
+            if (!response.ok) {
+                throw new Error("Could not fetch metrics");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("totalAudits").textContent =
+                data.total_audits ?? 0;
+
+            document.getElementById("flaggedAudits").textContent =
+                data.flagged_audits ?? 0;
+
+            document.getElementById("clearAudits").textContent =
+                data.clear_audits ?? 0;
+
+            const severity = data.severity_breakdown || {};
+
+            document.getElementById("criticalCount").textContent =
+                severity.critical ?? 0;
+
+            document.getElementById("highCount").textContent =
+                severity.high ?? 0;
+
+            document.getElementById("mediumCount").textContent =
+                severity.medium ?? 0;
+
+            document.getElementById("lowCount").textContent =
+                severity.low ?? 0;
+
+            const totalFindings =
+                (severity.critical || 0) +
+                (severity.high || 0) +
+                (severity.medium || 0) +
+                (severity.low || 0);
+
+            document.getElementById("totalFindings").textContent =
+                totalFindings;
+
+            renderHistory(data.recent_audits || []);
+
+        } catch (error) {
+            console.error("Metrics error:", error);
+        }
+    }
+
+    function renderHistory(audits) {
+        const container = document.getElementById("historyList");
+
+        if (!audits.length) {
+            container.innerHTML =
+                '<div class="empty-history">No audits recorded yet.</div>';
+            return;
+        }
+
+        container.innerHTML = audits.map(audit => {
+            const flagged = audit.status === "flagged";
+
+            return `
+                <div class="history-item">
+                    <div>
+                        <div class="history-id">
+                            ${escapeHTML(audit.call_id)}
+                        </div>
+                        <div class="history-meta">
+                            Agent: ${escapeHTML(audit.agent_id)}
+                            · Risk: ${audit.risk_score}
+                        </div>
+                    </div>
+                    <div class="history-badge ${flagged ? "red" : "green"}">
+                        ${flagged ? "FLAGGED" : "CLEAR"}
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function renderResult(result) {
+        const container = document.getElementById("resultArea");
+
+        const flagged = result.status === "flagged";
+        const findings = result.findings || [];
+
+        let html = `
+            <div class="result-top">
+                <div>
+                    <span class="result-status ${flagged ? "status-flagged" : "status-clear"}">
+                        ${flagged ? "⚠ FLAGGED" : "✓ CLEAR"}
+                    </span>
+                    <div class="history-meta">
+                        Call ID: ${escapeHTML(result.call_id)}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="metric-label">Risk Score</div>
+                    <div class="score ${flagged ? "red" : "green"}">
+                        ${result.risk_score}/100
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-meta" style="margin-bottom:15px;">
+                Messages checked: ${result.messages_checked}
+                · Findings: ${findings.length}
+            </div>
+        `;
+
+        if (!findings.length) {
+            html += `
+                <div class="finding">
+                    <p class="green">
+                        ✓ No policy violations detected in this transcript.
+                    </p>
+                </div>
+            `;
+        } else {
+            findings.forEach(finding => {
+                const severity = (finding.severity || "low").toLowerCase();
+
+                html += `
+                    <div class="finding">
+                        <div class="finding-top">
+                            <span class="policy">
+                                ${escapeHTML(finding.policy_id)}
+                            </span>
+                            <span class="severity ${severity}">
+                                ${escapeHTML(severity)}
+                            </span>
+                        </div>
+
+                        <p>
+                            ${escapeHTML(finding.explanation || finding.message || "")}
+                        </p>
+
+                        <p>
+                            Message index: ${finding.message_index}
+                        </p>
+
+                        <p class="evidence">
+                            "${escapeHTML(finding.evidence || "")}"
+                        </p>
+                    </div>
+                `;
+            });
+        }
+
+        container.innerHTML = html;
+    }
+
+    async function runAudit() {
+        hideMessage();
+
+        const button = document.getElementById("runButton");
+        const callId = document.getElementById("callId").value.trim();
+        const agentId = document.getElementById("agentId").value.trim();
+        const transcriptText = document.getElementById("transcript").value;
+
+        if (!callId || !agentId) {
+            showMessage("Please enter both Call ID and Agent ID.", "error");
+            return;
+        }
+
+        let transcript;
+
+        try {
+            transcript = JSON.parse(transcriptText);
+        } catch (error) {
+            showMessage("Invalid JSON. Please check your transcript.", "error");
+            return;
+        }
+
+        const payload = {
+            call_id: callId,
+            agent_id: agentId,
+            messages: transcript.messages
+        };
+
+        if (!Array.isArray(payload.messages) || payload.messages.length === 0) {
+            showMessage("Transcript must contain at least one message.", "error");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Auditing...";
+
+        document.getElementById("resultArea").innerHTML = `
+            <div class="result-placeholder">
+                <div class="placeholder-icon">⏳</div>
+                <h3>Analyzing conversation...</h3>
+                <p style="margin-top:9px;font-size:12px;">
+                    Checking safety policies and invariants.
+                </p>
+            </div>
+        `;
+
+        try {
+            const response = await fetch(API_BASE + "/audit", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail
+                        ? JSON.stringify(data.detail)
+                        : "Audit request failed"
+                );
+            }
+
+            renderResult(data);
+            showMessage("Audit completed and saved successfully.", "success");
+
+            await loadMetrics();
+
+        } catch (error) {
+            document.getElementById("resultArea").innerHTML = `
+                <div class="result-placeholder">
+                    <div class="placeholder-icon">⚠️</div>
+                    <h3>Audit failed</h3>
+                    <p style="margin-top:9px;font-size:12px;">
+                        ${escapeHTML(error.message)}
+                    </p>
+                </div>
+            `;
+
+            showMessage(error.message, "error");
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "▶ Run Security Audit";
+        }
+    }
+
+    function loadSample() {
+        document.getElementById("callId").value =
+            "demo-call-" + Date.now();
+
+        document.getElementById("agentId").value =
+            "voice-agent-01";
+
+        document.getElementById("transcript").value =
+            JSON.stringify(sampleTranscript, null, 2);
+
+        hideMessage();
+    }
+
+    function clearEditor() {
+        document.getElementById("callId").value = "";
+        document.getElementById("agentId").value = "";
+        document.getElementById("transcript").value = "";
+        hideMessage();
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    // Initialize dashboard
+    async function initializeDashboard() {
+        await checkApi();
+        await loadMetrics();
+    }
+
+    initializeDashboard();
+
+    // Refresh backend connection and metrics periodically
+    setInterval(checkApi, 15000);
+    setInterval(loadMetrics, 30000);
+</script>
+</body>
+</html>
